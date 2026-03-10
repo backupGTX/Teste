@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Minha Agenda Simples</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    #lista {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .item {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete-btn {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Agenda</h1>
+  <form id="agendaForm">
+    <input type="date" id="data" required>
+    <input type="time" id="hora" required>
+    <input type="text" id="descricao" placeholder="Descrição" required>
+    <button type="submit">Adicionar</button>
+  </form>
+  <div id="lista"></div>
+
+  <script>
+    const form = document.getElementById("agendaForm");
+    const lista = document.getElementById("lista");
+
+    // Carregar itens salvos
+    let compromissos = JSON.parse(localStorage.getItem("agenda")) || [];
+    compromissos.forEach(addItem);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = document.getElementById("data").value;
+      const hora = document.getElementById("hora").value;
+      const descricao = document.getElementById("descricao").value;
+
+      const item = { data, hora, descricao };
+      compromissos.push(item);
+      localStorage.setItem("agenda", JSON.stringify(compromissos));
+
+      addItem(item);
+      form.reset();
+    });
+
+    function addItem(item) {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.textContent = `${item.data} ${item.hora} - ${item.descricao}`;
+
+      const btn = document.createElement("button");
+      btn.textContent = "Excluir";
+      btn.className = "delete-btn";
+      btn.onclick = () => {
+        compromissos = compromissos.filter(c => !(c.data === item.data && c.hora === item.hora && c.descricao === item.descricao));
+        localStorage.setItem("agenda", JSON.stringify(compromissos));
+        lista.removeChild(div);
+      };
+
+      div.appendChild(btn);
+      lista.appendChild(div);
+    }
+  </script>
+</body>
+</html>
